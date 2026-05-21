@@ -4,8 +4,8 @@
     <header class="border-b border-slate-700/50 backdrop-blur-sm bg-slate-900/80 sticky top-0 z-50">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
         <router-link to="/" class="flex items-center space-x-3">
-          <img :src="imgUrl('logo2.svg')" alt="Slim App" class="h-8 w-auto drop-shadow-lg" />
-          <span class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim App</span>
+          <img :src="imgUrl('logo2.svg')" alt="Slim Fleet" class="h-8 w-auto drop-shadow-lg" />
+          <span class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim Fleet</span>
         </router-link>
         <router-link to="/" class="text-slate-400 hover:text-emerald-400 text-sm transition-colors">
           &larr; Voltar
@@ -23,7 +23,7 @@
           <section>
             <h2 class="text-xl font-semibold text-white mb-3">1. Introdução</h2>
             <p>
-              O Slim App ("Sistema") está comprometido com a proteção da sua privacidade e com a
+              O Slim Fleet ("Sistema") está comprometido com a proteção da sua privacidade e com a
               transparência no tratamento dos seus dados pessoais. Esta Política de Privacidade
               descreve como coletamos, usamos, armazenamos e protegemos suas informações em
               conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).
@@ -56,7 +56,7 @@
           <section>
             <h2 class="text-xl font-semibold text-white mb-3">4. Compartilhamento de Dados</h2>
             <p class="font-semibold text-emerald-400">
-              O Slim App NÃO vende, aluga ou comercializa seus dados pessoais para terceiros.
+              O Slim Fleet NÃO vende, aluga ou comercializa seus dados pessoais para terceiros.
             </p>
             <p class="mt-2">
               Seus dados poderão ser compartilhados apenas nas seguintes situações:
@@ -116,7 +116,7 @@
             <h2 class="text-xl font-semibold text-white mb-3">8. Contato</h2>
             <p>
               Em caso de dúvidas sobre esta Política de Privacidade ou para exercer seus direitos,
-              entre em contato conosco através dos canais oficiais do Slim App.
+              entre em contato conosco através dos canais oficiais do Slim Fleet.
             </p>
           </section>
         </div>
@@ -127,7 +127,7 @@
     <footer class="border-t border-slate-700/50 py-8">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <p class="text-sm text-slate-500">
-          &copy; {{ new Date().getFullYear() }} Slim App. Todos os direitos reservados.
+          &copy; {{ new Date().getFullYear() }} Slim Fleet. Todos os direitos reservados.
         </p>
       </div>
     </footer>

@@ -14,8 +14,8 @@
       <!-- Logo -->
       <div class="text-center mb-8">
         <router-link to="/" class="inline-flex items-center space-x-3">
-          <img :src="imgUrl('logo2.svg')" alt="Slim App" class="h-10 w-auto drop-shadow-lg" />
-          <span class="text-2xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim App</span>
+          <img :src="imgUrl('logo2.svg')" alt="Slim Fleet" class="h-10 w-auto drop-shadow-lg" />
+          <span class="text-2xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim Fleet</span>
         </router-link>
       </div>
 

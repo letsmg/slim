@@ -18,6 +18,7 @@ final class CreateMechanicsTable extends AbstractMigration
             ->addColumn('document', 'string', ['limit' => 20]) // CPF/CNPJ
             ->addColumn('phone1', 'string', ['limit' => 20])
             ->addColumn('phone2', 'string', ['limit' => 20, 'null' => true])
+            ->addIndex(['document'], ['name' => 'mechanics_document_unique', 'unique' => true])
             ->addTimestamps()
             ->create();
     }

@@ -140,8 +140,8 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
     // Atualiza título da página
     document.title = to.meta?.title
-        ? `${to.meta.title} | Slim App`
-        : 'Slim App'
+        ? `${to.meta.title} | Slim Fleet`
+        : 'Slim Fleet'
 
     const isAuthenticated = !!sessionStorage.getItem('auth_token')
 

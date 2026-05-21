@@ -53,7 +53,7 @@
     </div>
 
     <!-- Modal -->
-    <FormModal :open="modalOpen" :title="editing ? 'Editar Viagem' : 'Nova Viagem'" :form="form" entity="trips" @close="closeModal">
+    <FormModal :open="modalOpen" :title="editing ? 'Editar Viagem' : 'Nova Viagem'" :form="form" entity="trips" :drivers="drivers" :vehicles="vehicles" :mechanics="mechanics" @close="closeModal">
       <form class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <div>
@@ -120,6 +120,7 @@ import FormModal from '@components/FormModal.vue'
 const trips = ref([])
 const drivers = ref([])
 const vehicles = ref([])
+const mechanics = ref([])
 const modalOpen = ref(false)
 const editing = ref(null)
 const saving = ref(false)

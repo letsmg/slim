@@ -1,6 +1,5 @@
 <template>
   <div>
-    <!-- Cabecalho -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Usuarios</h1>
@@ -14,7 +13,6 @@
       </button>
     </div>
 
-    <!-- Tabela -->
     <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
@@ -53,11 +51,8 @@
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <!-- Editar: admin edita nao-admin, ou usuario edita a si mesmo -->
                 <button v-if="canEdit(user)" @click="editUser(user)" class="text-indigo-600 hover:text-indigo-900 mr-3">Editar</button>
-                <!-- Resetar Senha: admin, operacional ou suporte conforme regra -->
-                <button v-if="canResetPassword(user)" @click="resetPassword(user)" class="text-amber-600 hover:text-amber-900 mr-3" title="Resetar senha para 123456">&#x1f511;</button>
-                <!-- Excluir: apenas admin, nao pode excluir a si mesmo nem outro admin -->
+                <button v-if="canResetPassword(user)" @click="resetPassword(user)" class="text-amber-600 hover:text-amber-900 mr-3" title="Resetar senha para Mudar@123">&#x1f511;</button>
                 <button v-if="canDelete(user)" @click="deleteUser(user)" class="text-red-600 hover:text-red-900">Excluir</button>
               </td>
             </tr>
@@ -69,9 +64,8 @@
       </div>
     </div>
 
-    <!-- Modal de Cadastro/Edicao -->
-    <FormModal :open="modalOpen" :title="editing ? 'Editar Usuario' : 'Novo Usuario'" :form="form" entity="users" @close="closeModal">
-      <!-- Erros de validacao -->
+    <!-- Modal -->
+    <FormModal :open="modalOpen" :title="editing ? 'Editar Usuario' : 'Novo Usuario'" :form="form" entity="users" :drivers="drivers" :vehicles="vehicles" :mechanics="mechanics" @close="closeModal">
       <div v-if="validationErrors" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-4">
         <ul class="list-disc list-inside space-y-1">
           <li v-for="(msg, field) in validationErrors" :key="field">{{ msg }}</li>
@@ -88,7 +82,28 @@
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
-          <input v-model="form.password" type="password" :required="!editing" placeholder="Minimo 6 caracteres" minlength="6" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+          <div class="relative">
+            <input v-model="form.password" :type="showPass ? 'text' : 'password'" :required="!editing" placeholder="Minimo 8 caracteres" class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <button type="button" @click="togglePass" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600" tabindex="-1">
+              <svg v-if="!showPass" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+          <!-- Checklist de validacao de senha -->
+          <div v-if="form.password" class="mt-2 space-y-1">
+            <div v-for="item in passwordChecks" :key="item.key" class="flex items-center text-xs" :class="item.pass ? 'text-green-600' : 'text-gray-400'">
+              <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path v-if="item.pass" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              {{ item.label }}
+            </div>
+          </div>
         </div>
         <div v-if="isAdmin && editing?.level !== 'admin'">
           <label class="block text-sm font-medium text-gray-700 mb-1">Nivel de Acesso</label>
@@ -120,99 +135,76 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import api from '@/services/api'
 import FormModal from '@components/FormModal.vue'
 import PhotoUpload from '@components/PhotoUpload.vue'
+import { validatePassword } from '@/composables/useFormHelpers.js'
 
 const users = ref([])
+const drivers = ref([])
+const vehicles = ref([])
+const mechanics = ref([])
 const modalOpen = ref(false)
 const editing = ref(null)
 const saving = ref(false)
 const validationErrors = ref(null)
+const showPass = ref(false)
 
-/**
- * Nivel do usuario logado (vem do sessionStorage setado no login)
- */
 const userLevel = computed(() => sessionStorage.getItem('user_level') || '')
 const userEmail = computed(() => sessionStorage.getItem('user_email') || '')
 const isAdmin = computed(() => userLevel.value === 'admin')
-const isOperational = computed(() => userLevel.value === 'operational')
-const isSupport = computed(() => userLevel.value === 'support')
 
-/**
- * Filtra usuarios conforme o nivel de acesso:
- * - Admin: ve todos
- * - Operacional: ve operacional e suporte
- * - Suporte: ve apenas suportes
- * - User comum: ve apenas a si mesmo
- */
 const filteredUsers = computed(() => {
   const level = userLevel.value
   const myEmail = userEmail.value
-
   if (level === 'admin') return users.value
   if (level === 'operational') return users.value.filter(u => u.level === 'operational' || u.level === 'support')
   if (level === 'support') return users.value.filter(u => u.level === 'support')
-  // User comum: ve apenas a si mesmo
   return users.value.filter(u => u.email === myEmail)
 })
 
-const form = reactive({
-  name: '',
-  email: '',
-  password: '',
-  level: 'operational',
-  active: true,
-  photo: '',
+const form = reactive({ name: '', email: '', password: '', level: 'operational', active: true, photo: '' })
+
+// Checklist de validacao de senha reativa
+const passwordChecks = computed(() => {
+  const { checks } = validatePassword(form.password)
+  return [
+    { key: 'min8', label: 'Mínimo 8 caracteres', pass: checks.min8 },
+    { key: 'hasUpper', label: '1 letra maiúscula', pass: checks.hasUpper },
+    { key: 'hasLower', label: '1 letra minúscula', pass: checks.hasLower },
+    { key: 'hasNumber', label: '1 número', pass: checks.hasNumber },
+    { key: 'hasSpecial', label: '1 caractere especial', pass: checks.hasSpecial },
+  ]
 })
 
+function togglePass() { showPass.value = !showPass.value }
+
 onMounted(async () => {
-  try {
-    const res = await api.get('/api/users')
-    users.value = res.data?.users ?? []
-  } catch (e) {
-    console.error('Erro ao carregar usuarios:', e)
-  }
+  try { const res = await api.get('/api/users'); users.value = res.data?.users ?? [] }
+  catch (e) { console.error('Erro ao carregar usuarios:', e) }
 })
 
 function openCreateModal() {
-  editing.value = null
-  validationErrors.value = null
+  editing.value = null; validationErrors.value = null
   Object.assign(form, { name: '', email: '', password: '', level: 'operational', active: true, photo: '' })
   modalOpen.value = true
 }
 
 function editUser(user) {
-  editing.value = user
-  validationErrors.value = null
+  editing.value = user; validationErrors.value = null
   Object.assign(form, { name: user.name, email: user.email, password: '', level: user.level || 'operational', active: !!user.active, photo: user.photo || '' })
   modalOpen.value = true
 }
 
-function closeModal() {
-  modalOpen.value = false
-  editing.value = null
-  validationErrors.value = null
-}
+function closeModal() { modalOpen.value = false; editing.value = null; validationErrors.value = null }
 
 async function saveUser() {
-  saving.value = true
-  validationErrors.value = null
+  saving.value = true; validationErrors.value = null
   try {
-    // Monta payload: só envia level se o campo estiver visivel (admin editando nao-admin)
     const payload = { ...form }
-    // Se nao pode alterar nivel (admin editando admin, ou nao-admin), remove level do payload
-    if (!isAdmin.value || editing.value?.level === 'admin') {
-      delete payload.level
-    }
-    // Se editando e senha vazia, remove do payload para nao sobrescrever
-    if (editing.value && !payload.password) {
-      delete payload.password
-    }
-
+    if (!isAdmin.value || editing.value?.level === 'admin') delete payload.level
+    if (editing.value && !payload.password) delete payload.password
     if (editing.value) {
       const res = await api.put(`/api/users/${editing.value.id}`, payload)
       const idx = users.value.findIndex(u => u.id === editing.value.id)
-      if (idx !== -1) {
-        users.value[idx] = { ...users.value[idx], ...res.data?.user, password: undefined }
-      }
+      if (idx !== -1) users.value[idx] = { ...users.value[idx], ...res.data?.user, password: undefined }
     } else {
       const res = await api.post('/api/users', payload)
       users.value.push(res.data?.user || { ...payload, id: Date.now(), password: undefined })
@@ -220,96 +212,51 @@ async function saveUser() {
     closeModal()
   } catch (e) {
     const errors = e.response?.data?.errors
-    if (errors) {
-      validationErrors.value = errors
-    } else {
-      alert('Erro ao salvar. Verifique os dados e tente novamente.')
-    }
-  } finally {
-    saving.value = false
-  }
+    if (errors) validationErrors.value = errors
+    else alert('Erro ao salvar. Verifique os dados e tente novamente.')
+  } finally { saving.value = false }
 }
 
 async function deleteUser(user) {
   if (!confirm(`Excluir usuario ${user.name}?`)) return
-  try {
-    await api.delete(`/api/users/${user.id}`)
-    users.value = users.value.filter(u => u.id !== user.id)
-  } catch (e) {
-    console.error('Erro ao excluir:', e)
-  }
+  try { await api.delete(`/api/users/${user.id}`); users.value = users.value.filter(u => u.id !== user.id) }
+  catch (e) { console.error('Erro ao excluir:', e) }
 }
 
 function levelClass(level) {
   const map = { admin: 'bg-purple-100 text-purple-800', operational: 'bg-blue-100 text-blue-800', support: 'bg-gray-100 text-gray-800' }
   return map[level] || 'bg-gray-100 text-gray-800'
 }
-
 function levelLabel(level) {
   const map = { admin: 'Admin', operational: 'Operacional', support: 'Suporte' }
   return map[level] || level
 }
 
-/**
- * Verifica se pode editar um usuario
- * - Admin pode editar qualquer usuario EXCETO outro admin
- * - Usuario pode editar a si mesmo
- */
 function canEdit(user) {
-  const level = userLevel.value
-  const myEmail = userEmail.value
-
-  // Admin nao pode editar outro admin
+  const level = userLevel.value; const myEmail = userEmail.value
   if (level === 'admin' && user.level === 'admin') return false
-  // Admin pode editar nao-admin
   if (level === 'admin') return true
-  // Usuario so pode editar a si mesmo
   return user.email === myEmail
 }
 
-/**
- * Verifica se pode resetar a senha de um usuario
- * - Admin pode resetar senha de qualquer usuario
- * - Operacional pode resetar senha de operacional e suporte
- * - Suporte pode resetar senha de outros suportes
- */
 function canResetPassword(user) {
   const level = userLevel.value
-
-  // Admin pode resetar senha de qualquer um
   if (level === 'admin') return true
-  // Operacional pode resetar senha de operacional e suporte
   if (level === 'operational') return user.level === 'operational' || user.level === 'support'
-  // Suporte pode resetar senha de outros suportes
   if (level === 'support') return user.level === 'support'
   return false
 }
 
-/**
- * Verifica se pode excluir um usuario
- * - Apenas admin pode excluir
- * - Nao pode excluir a si mesmo
- * - Nao pode excluir outro admin
- */
 function canDelete(user) {
   if (!isAdmin.value) return false
-  const myEmail = userEmail.value
-  if (user.email === myEmail) return false
+  if (user.email === userEmail.value) return false
   if (user.level === 'admin') return false
   return true
 }
 
-/**
- * Reseta a senha de um usuario para 123456
- */
 async function resetPassword(user) {
-  if (!confirm(`Resetar senha do usuario ${user.name} para 123456?`)) return
-  try {
-    await api.put(`/api/users/${user.id}/reset-password`, { password: '123456' })
-    alert('Senha resetada com sucesso para 123456.')
-  } catch (e) {
-    console.error('Erro ao resetar senha:', e)
-    alert('Erro ao resetar senha.')
-  }
+  if (!confirm(`Resetar senha do usuario ${user.name} para Mudar@123?`)) return
+  try { await api.put(`/api/users/${user.id}/reset-password`, { password: 'Mudar@123' }); alert('Senha resetada com sucesso para Mudar@123.') }
+  catch (e) { console.error('Erro ao resetar senha:', e); alert('Erro ao resetar senha.') }
 }
 </script>

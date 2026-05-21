@@ -19,7 +19,7 @@
                         :class="metric.bgColor"
                     >
                         <svg class="w-6 h-6" :class="metric.iconColor" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path v-html="metric.icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+                            <path :d="metric.icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
                         </svg>
                     </div>
                 </div>

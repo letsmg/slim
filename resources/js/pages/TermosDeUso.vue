@@ -4,8 +4,8 @@
     <header class="border-b border-slate-700/50 backdrop-blur-sm bg-slate-900/80 sticky top-0 z-50">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
         <router-link to="/" class="flex items-center space-x-3">
-          <img :src="imgUrl('logo2.svg')" alt="Slim App" class="h-8 w-auto drop-shadow-lg" />
-          <span class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim App</span>
+          <img :src="imgUrl('logo2.svg')" alt="Slim Fleet" class="h-8 w-auto drop-shadow-lg" />
+          <span class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim Fleet</span>
         </router-link>
         <router-link to="/" class="text-slate-400 hover:text-emerald-400 text-sm transition-colors">
           &larr; Voltar
@@ -23,7 +23,7 @@
           <section>
             <h2 class="text-xl font-semibold text-white mb-3">1. Aceitação dos Termos</h2>
             <p>
-              Ao acessar e utilizar o Slim App ("Sistema"), você declara ter lido, compreendido e aceitado
+              Ao acessar e utilizar o Slim Fleet ("Sistema"), você declara ter lido, compreendido e aceitado
               todos os termos e condições descritos neste documento. Caso não concorde com qualquer disposição,
               você não deve utilizar o Sistema.
             </p>
@@ -32,7 +32,7 @@
           <section>
             <h2 class="text-xl font-semibold text-white mb-3">2. Coleta de Dados de Localização</h2>
             <p>
-              O Slim App coleta dados de localização geográfica dos usuários e motoristas cadastrados
+              O Slim Fleet coleta dados de localização geográfica dos usuários e motoristas cadastrados
               durante a utilização do Sistema. Esta coleta tem como finalidade exclusiva:
             </p>
             <ul class="list-disc pl-6 mt-2 space-y-1">
@@ -87,7 +87,7 @@
           <section>
             <h2 class="text-xl font-semibold text-white mb-3">6. Segurança da Informação</h2>
             <p>
-              O Slim App adota medidas técnicas e organizacionais para proteger os dados contra
+              O Slim Fleet adota medidas técnicas e organizacionais para proteger os dados contra
               acesso não autorizado, alteração, divulgação ou destruição, em conformidade com
               os padrões da ISO 27001. Isso inclui criptografia de dados em trânsito (TLS/SSL),
               hash seguro de senhas (Argon2id), controles de acesso baseados em papéis (RBAC)
@@ -101,7 +101,7 @@
               Estes Termos de Uso podem ser atualizados periodicamente. Recomendamos a revisão
               regular deste documento. O uso continuado do Sistema após alterações constitui
               aceitação dos novos termos. Em caso de dúvidas, entre em contato através dos
-              canais oficiais do Slim App.
+              canais oficiais do Slim Fleet.
             </p>
           </section>
         </div>
@@ -112,7 +112,7 @@
     <footer class="border-t border-slate-700/50 py-8">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <p class="text-sm text-slate-500">
-          &copy; {{ new Date().getFullYear() }} Slim App. Todos os direitos reservados.
+          &copy; {{ new Date().getFullYear() }} Slim Fleet. Todos os direitos reservados.
         </p>
       </div>
     </footer>

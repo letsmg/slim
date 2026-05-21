@@ -2,7 +2,7 @@
 
 return [
     'app' => [
-        'name'     => $_ENV['APP_NAME'] ?? 'SlimApp',
+        'name'     => $_ENV['APP_NAME'] ?? 'Slim Fleet',
         'env'      => $_ENV['APP_ENV'] ?? 'production',
         'debug'    => (bool) ($_ENV['APP_DEBUG'] ?? false),
         'url'      => $_ENV['APP_URL'] ?? 'http://localhost',
@@ -14,7 +14,7 @@ return [
         'connection' => $_ENV['DB_CONNECTION'] ?? 'mysql',
         'host'       => $_ENV['DB_HOST'] ?? '127.0.0.1',
         'port'       => $_ENV['DB_PORT'] ?? '3306',
-        'database'   => $_ENV['DB_DATABASE'] ?? 'slimapp',
+        'database'   => $_ENV['DB_DATABASE'] ?? 'slim_fleet',
         'username'   => $_ENV['DB_USERNAME'] ?? 'root',
         'password'   => $_ENV['DB_PASSWORD'] ?? '',
     ],
@@ -36,6 +36,6 @@ return [
         'password'     => $_ENV['MAIL_PASSWORD'] ?? '',
         'encryption'   => $_ENV['MAIL_ENCRYPTION'] ?? 'tls',
         'from_address' => $_ENV['MAIL_FROM_ADDRESS'] ?? 'hello@example.com',
-        'from_name'    => $_ENV['MAIL_FROM_NAME'] ?? $_ENV['APP_NAME'] ?? 'SlimApp',
+        'from_name'    => $_ENV['MAIL_FROM_NAME'] ?? $_ENV['APP_NAME'] ?? 'Slim Fleet',
     ],
 ];

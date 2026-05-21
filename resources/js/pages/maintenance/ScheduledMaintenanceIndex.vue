@@ -38,14 +38,10 @@
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 max-w-[200px] truncate" :title="item.service">{{ item.service }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.scheduled_date }}</td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 py-1 text-xs font-medium rounded-full" :class="item.completed ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'">
-                  {{ item.completed ? 'Sim' : 'Não' }}
-                </span>
+                <span class="px-2 py-1 text-xs font-medium rounded-full" :class="item.completed ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'">{{ item.completed ? 'Sim' : 'Não' }}</span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 py-1 text-xs font-medium rounded-full" :class="item.paid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
-                  {{ item.paid ? 'Sim' : 'Não' }}
-                </span>
+                <span class="px-2 py-1 text-xs font-medium rounded-full" :class="item.paid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">{{ item.paid ? 'Sim' : 'Não' }}</span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <button @click="editMaintenance(item)" class="text-indigo-600 hover:text-indigo-900 mr-3">Editar</button>
@@ -61,8 +57,7 @@
     </div>
 
     <!-- Modal -->
-    <FormModal :open="modalOpen" :title="editing ? 'Editar Manutenção' : 'Nova Manutenção'" :form="form" entity="maintenances" @close="closeModal">
-      <!-- Erros de validacao -->
+    <FormModal :open="modalOpen" :title="editing ? 'Editar Manutenção' : 'Nova Manutenção'" :form="form" entity="maintenances" :drivers="drivers" :vehicles="vehicles" :mechanics="mechanics" @close="closeModal">
       <div v-if="validationErrors" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-4">
         <ul class="list-disc list-inside space-y-1">
           <li v-for="(msg, field) in validationErrors" :key="field">{{ msg }}</li>
@@ -124,6 +119,12 @@
             <label for="mnt-paid" class="ml-2 text-sm text-gray-700">Pagamento efetuado</label>
           </div>
         </div>
+
+        <!-- Fotos da Manutenção -->
+        <div class="border-t border-gray-200 pt-4">
+          <h4 class="text-sm font-semibold text-gray-700 mb-3">Fotos da Manutenção</h4>
+          <GalleryUpload v-model="form.photos" label="Fotos do Serviço" />
+        </div>
       </form>
 
       <template #footer>
@@ -140,6 +141,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import api from '@/services/api'
 import FormModal from '@components/FormModal.vue'
+import GalleryUpload from '@components/GalleryUpload.vue'
 
 const maintenances = ref([])
 const drivers = ref([])
@@ -150,19 +152,12 @@ const editing = ref(null)
 const saving = ref(false)
 const validationErrors = ref(null)
 
-const form = reactive({
-  driver_id: '', vehicle_id: '', mechanic_id: '', scheduled_date: '',
-  scheduled_time: '', contact: '', service: '', observations: '',
-  completed: false, paid: false,
-})
+const form = reactive({ driver_id: '', vehicle_id: '', mechanic_id: '', scheduled_date: '', scheduled_time: '', contact: '', service: '', observations: '', completed: false, paid: false, photos: [] })
 
 onMounted(async () => {
   try {
     const [resMnt, resDrivers, resVehicles, resMechanics] = await Promise.all([
-      api.get('/api/scheduled-maintenances'),
-      api.get('/api/drivers'),
-      api.get('/api/vehicles'),
-      api.get('/api/mechanics'),
+      api.get('/api/scheduled-maintenances'), api.get('/api/drivers'), api.get('/api/vehicles'), api.get('/api/mechanics'),
     ])
     maintenances.value = resMnt.data?.scheduled_maintenances ?? []
     drivers.value = resDrivers.data?.drivers ?? []
@@ -172,20 +167,23 @@ onMounted(async () => {
 })
 
 function openCreateModal() {
-  editing.value = null
-  validationErrors.value = null
-  Object.assign(form, { driver_id: '', vehicle_id: '', mechanic_id: '', scheduled_date: '', scheduled_time: '', contact: '', service: '', observations: '', completed: false, paid: false })
+  editing.value = null; validationErrors.value = null
+  Object.assign(form, { driver_id: '', vehicle_id: '', mechanic_id: '', scheduled_date: '', scheduled_time: '', contact: '', service: '', observations: '', completed: false, paid: false, photos: [] })
   modalOpen.value = true
 }
 
 function editMaintenance(item) {
-  editing.value = item
-  validationErrors.value = null
+  editing.value = item; validationErrors.value = null
+  // Converte as fotos existentes (photo1..photo3) em array para o GalleryUpload
+  const existingPhotos = []
+  for (let i = 1; i <= 3; i++) {
+    if (item[`photo${i}`]) existingPhotos.push(item[`photo${i}`])
+  }
   Object.assign(form, {
     driver_id: item.driver_id || '', vehicle_id: item.vehicle_id || '', mechanic_id: item.mechanic_id || '',
     scheduled_date: item.scheduled_date || '', scheduled_time: item.scheduled_time?.substring(0, 5) || '',
     contact: item.contact || '', service: item.service, observations: item.observations || '',
-    completed: !!item.completed, paid: !!item.paid,
+    completed: !!item.completed, paid: !!item.paid, photos: existingPhotos,
   })
   modalOpen.value = true
 }
@@ -193,43 +191,34 @@ function editMaintenance(item) {
 function closeModal() { modalOpen.value = false; editing.value = null; validationErrors.value = null }
 
 async function saveMaintenance() {
-  saving.value = true
-  validationErrors.value = null
+  saving.value = true; validationErrors.value = null
   try {
+    // Monta payload: converte array photos de volta para photo1..photo3
+    const payload = { ...form }
+    for (let i = 1; i <= 3; i++) {
+      payload[`photo${i}`] = form.photos[i - 1] || null
+    }
+    delete payload.photos
+
     if (editing.value) {
-      const res = await api.put(`/api/scheduled-maintenances/${editing.value.id}`, form)
+      const res = await api.put(`/api/scheduled-maintenances/${editing.value.id}`, payload)
       const idx = maintenances.value.findIndex(m => m.id === editing.value.id)
-      if (idx !== -1) {
-        // Mantem os relacionamentos originais e atualiza apenas os campos alterados
-        maintenances.value[idx] = {
-          ...maintenances.value[idx],
-          ...res.data?.scheduled_maintenance,
-          driver: maintenances.value[idx].driver,
-          vehicle: maintenances.value[idx].vehicle,
-          mechanic: maintenances.value[idx].mechanic,
-        }
-      }
+      if (idx !== -1) maintenances.value[idx] = { ...maintenances.value[idx], ...res.data?.scheduled_maintenance, driver: maintenances.value[idx].driver, vehicle: maintenances.value[idx].vehicle, mechanic: maintenances.value[idx].mechanic }
     } else {
-      const res = await api.post('/api/scheduled-maintenances', form)
-      maintenances.value.push(res.data?.scheduled_maintenance || { ...form, id: Date.now() })
+      const res = await api.post('/api/scheduled-maintenances', payload)
+      maintenances.value.push(res.data?.scheduled_maintenance || { ...payload, id: Date.now() })
     }
     closeModal()
   } catch (e) {
     const errors = e.response?.data?.errors
-    if (errors) {
-      validationErrors.value = errors
-    } else {
-      alert('Erro ao salvar. Verifique os dados e tente novamente.')
-    }
-  }
-  finally { saving.value = false }
+    if (errors) validationErrors.value = errors
+    else alert('Erro ao salvar. Verifique os dados e tente novamente.')
+  } finally { saving.value = false }
 }
 
 async function deleteMaintenance(item) {
   if (!confirm(`Excluir manutenção #${item.id}?`)) return
-  try {
-    await api.delete(`/api/scheduled-maintenances/${item.id}`)
-    maintenances.value = maintenances.value.filter(x => x.id !== item.id)
-  } catch (e) { console.error('Erro ao excluir:', e) }
+  try { await api.delete(`/api/scheduled-maintenances/${item.id}`); maintenances.value = maintenances.value.filter(x => x.id !== item.id) }
+  catch (e) { console.error('Erro ao excluir:', e) }
 }
 </script>

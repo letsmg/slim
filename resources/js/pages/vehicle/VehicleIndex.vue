@@ -21,17 +21,17 @@
           </svg>
         </div>
         <div class="p-5">
-          <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ vehicle.marca }} {{ vehicle.modelo }}</h3>
+          <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ vehicle.brand }} {{ vehicle.model }}</h3>
           <div class="space-y-2 text-sm text-gray-600">
-            <p v-if="vehicle.placa"><span class="font-medium">Placa:</span> {{ vehicle.placa }}</p>
+            <p v-if="vehicle.plate"><span class="font-medium">Placa:</span> {{ vehicle.plate }}</p>
             <p><span class="font-medium">CRLV:</span> {{ vehicle.crlv }}</p>
-            <p v-if="vehicle.chassi"><span class="font-medium">Chassi:</span> {{ vehicle.chassi }}</p>
+            <p v-if="vehicle.chassis"><span class="font-medium">Chassi:</span> {{ vehicle.chassis }}</p>
             <p v-if="vehicle.renavam"><span class="font-medium">Renavam:</span> {{ vehicle.renavam }}</p>
-            <p><span class="font-medium">Eixos:</span> {{ vehicle.eixos }}</p>
-            <p><span class="font-medium">Combustível:</span> {{ vehicle.tipo_combustivel }}</p>
-            <p v-if="vehicle.dt_ultima_revisao"><span class="font-medium">Últ. Revisão:</span> {{ vehicle.dt_ultima_revisao }}</p>
-            <p v-if="vehicle.dt_proxima_revisao"><span class="font-medium">Próx. Revisão:</span> {{ vehicle.dt_proxima_revisao }}</p>
-            <p v-if="vehicle.dt_compra"><span class="font-medium">Compra:</span> {{ vehicle.dt_compra }}</p>
+            <p><span class="font-medium">Eixos:</span> {{ vehicle.axles }}</p>
+            <p><span class="font-medium">Combustível:</span> {{ vehicle.fuel_type }}</p>
+            <p v-if="vehicle.last_maintenance_date"><span class="font-medium">Últ. Revisão:</span> {{ vehicle.last_maintenance_date }}</p>
+            <p v-if="vehicle.next_maintenance_date"><span class="font-medium">Próx. Revisão:</span> {{ vehicle.next_maintenance_date }}</p>
+            <p v-if="vehicle.purchase_date"><span class="font-medium">Compra:</span> {{ vehicle.purchase_date }}</p>
           </div>
           <div class="mt-4 flex space-x-2">
             <button @click="editVehicle(vehicle)" class="flex-1 px-3 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 rounded-md hover:bg-indigo-100 transition-colors">Editar</button>
@@ -49,7 +49,7 @@
     </div>
 
     <!-- Modal -->
-    <FormModal :open="modalOpen" :title="editing ? 'Editar Veículo' : 'Novo Veículo'" :form="form" entity="vehicles" @close="closeModal">
+    <FormModal :open="modalOpen" :title="editing ? 'Editar Veículo' : 'Novo Veículo'" :form="form" entity="vehicles" :drivers="drivers" :vehicles="vehicles" :mechanics="mechanics" @close="closeModal">
       <!-- Erros de validacao -->
       <div v-if="validationErrors" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-4">
         <ul class="list-disc list-inside space-y-1">
@@ -60,17 +60,17 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Marca</label>
-            <input v-model="form.marca" type="text" required placeholder="Ex: Fiat" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.brand" type="text" required placeholder="Ex: Fiat" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Modelo</label>
-            <input v-model="form.modelo" type="text" required placeholder="Ex: Toro" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.model" type="text" required placeholder="Ex: Toro" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Placa</label>
-            <input v-model="form.placa" type="text" placeholder="ABC-1234" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.plate" type="text" placeholder="ABC-1234" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">CRLV</label>
@@ -80,7 +80,7 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Chassi</label>
-            <input v-model="form.chassi" type="text" placeholder="9BWZZZ377VT004251" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.chassis" type="text" placeholder="9BWZZZ377VT004251" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Renavam</label>
@@ -90,11 +90,11 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Eixos</label>
-            <input v-model="form.eixos" type="number" min="2" max="9" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.axles" type="number" min="2" max="9" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Combustível</label>
-            <select v-model="form.tipo_combustivel" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+            <select v-model="form.fuel_type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
               <option value="Diesel">Diesel</option>
               <option value="Gasolina">Gasolina</option>
               <option value="Etanol">Etanol</option>
@@ -106,18 +106,18 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Data de Compra</label>
-            <input v-model="form.dt_compra" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.purchase_date" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
           <div></div>
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Última Revisão</label>
-            <input v-model="form.dt_ultima_revisao" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.last_maintenance_date" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Próxima Revisão</label>
-            <input v-model="form.dt_proxima_revisao" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.next_maintenance_date" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
         </div>
 
@@ -149,15 +149,17 @@ import PhotoUpload from '@components/PhotoUpload.vue'
 import GalleryUpload from '@components/GalleryUpload.vue'
 
 const vehicles = ref([])
+const drivers = ref([])
+const mechanics = ref([])
 const modalOpen = ref(false)
 const editing = ref(null)
 const saving = ref(false)
 const validationErrors = ref(null)
 
 const form = reactive({
-  marca: '', modelo: '', placa: '', eixos: 2, crlv: '', chassi: '', renavam: '',
-  tipo_combustivel: 'Diesel',
-  dt_ultima_revisao: '', dt_proxima_revisao: '', dt_compra: '',
+  brand: '', model: '', plate: '', axles: 2, crlv: '', chassis: '', renavam: '',
+  fuel_type: 'Diesel',
+  last_maintenance_date: '', next_maintenance_date: '', purchase_date: '',
   photos: [], // Array de fotos (base64)
   antt_photo: '',
 })
@@ -175,9 +177,9 @@ function openCreateModal() {
   editing.value = null
   validationErrors.value = null
   Object.assign(form, {
-    marca: '', modelo: '', placa: '', eixos: 2, crlv: '', chassi: '', renavam: '',
-    tipo_combustivel: 'Diesel',
-    dt_ultima_revisao: '', dt_proxima_revisao: '', dt_compra: '',
+    brand: '', model: '', plate: '', axles: 2, crlv: '', chassis: '', renavam: '',
+    fuel_type: 'Diesel',
+    last_maintenance_date: '', next_maintenance_date: '', purchase_date: '',
     photos: [], antt_photo: '',
   })
   modalOpen.value = true
@@ -192,11 +194,11 @@ function editVehicle(v) {
     if (v[`photo${i}`]) existingPhotos.push(v[`photo${i}`])
   }
   Object.assign(form, {
-    marca: v.marca, modelo: v.modelo, placa: v.placa || '', eixos: v.eixos,
-    crlv: v.crlv, chassi: v.chassi || '', renavam: v.renavam || '',
-    tipo_combustivel: v.tipo_combustivel,
-    dt_ultima_revisao: v.dt_ultima_revisao || '',
-    dt_proxima_revisao: v.dt_proxima_revisao || '', dt_compra: v.dt_compra || '',
+    brand: v.brand, model: v.model, plate: v.plate || '', axles: v.axles,
+    crlv: v.crlv, chassis: v.chassis || '', renavam: v.renavam || '',
+    fuel_type: v.fuel_type,
+    last_maintenance_date: v.last_maintenance_date || '',
+    next_maintenance_date: v.next_maintenance_date || '', purchase_date: v.purchase_date || '',
     photos: existingPhotos, antt_photo: v.antt_photo || '',
   })
   modalOpen.value = true
@@ -235,7 +237,7 @@ async function saveVehicle() {
 }
 
 async function deleteVehicle(v) {
-  if (!confirm(`Excluir veículo ${v.marca} ${v.modelo}?`)) return
+  if (!confirm(`Excluir veículo ${v.brand} ${v.model}?`)) return
   try {
     await api.delete(`/api/vehicles/${v.id}`)
     vehicles.value = vehicles.value.filter(x => x.id !== v.id)

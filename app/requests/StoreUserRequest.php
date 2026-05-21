@@ -84,6 +84,11 @@ class StoreUserRequest
         }
         $sanitized['active'] = isset($data['active']) ? filter_var($data['active'], FILTER_VALIDATE_BOOLEAN) : true;
 
+        // Só inclui photo se foi enviado
+        if (isset($data['photo']) && $data['photo'] !== '') {
+            $sanitized['photo'] = $data['photo'];
+        }
+
         return $sanitized;
     }
 }

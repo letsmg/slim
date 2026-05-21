@@ -1,79 +1,162 @@
 /**
  * Composables para auxiliar formulários
  * 
- * Fornece funções para preenchimento automático e limpeza de formulários
- * baseado nos dados dos seeders do sistema.
+ * Fornece funções para preenchimento automático com dados aleatórios
+ * e limpeza de formulários.
+ * 
+ * Regras:
+ * - Login: usa dados pré-cadastrados dos seeders (usuários de teste)
+ * - Demais formulários: gera dados aleatórios para teste
  */
 
-// Dados dos seeders para preenchimento automático de formulários
+// Dados dos seeders APENAS para login (usuários de teste)
 export const seedData = {
   users: [
-    { email: 'admin@slimapp.com', password: '123456', name: 'Admin', level: 'admin' },
-    { email: 'joao@slimapp.com', password: '123456', name: 'João Silva', level: 'operational' },
-    { email: 'maria@slimapp.com', password: '123456', name: 'Maria Souza', level: 'operational' },
-    { email: 'carlos@slimapp.com', password: '123456', name: 'Carlos Pereira', level: 'support' },
-    { email: 'ana@slimapp.com', password: '123456', name: 'Ana Oliveira', level: 'support' },
-  ],
-  vehicles: [
-    { marca: 'Fiat', modelo: 'Toro', eixos: 2, crlv: 'CRLV-2026-001', tipo_combustivel: 'Diesel', dt_ultima_revisao: '2026-01-15', dt_proxima_revisao: '2026-07-15', dt_compra: '2023-06-01' },
-    { marca: 'Volkswagen', modelo: 'Constellation', eixos: 3, crlv: 'CRLV-2026-002', tipo_combustivel: 'Diesel', dt_ultima_revisao: '2026-02-20', dt_proxima_revisao: '2026-08-20', dt_compra: '2022-03-15' },
-    { marca: 'Mercedes-Benz', modelo: 'Actros', eixos: 3, crlv: 'CRLV-2026-003', tipo_combustivel: 'Diesel', dt_ultima_revisao: '2026-03-10', dt_proxima_revisao: '2026-09-10', dt_compra: '2024-01-20' },
-    { marca: 'Scania', modelo: 'R440', eixos: 3, crlv: 'CRLV-2026-004', tipo_combustivel: 'Diesel', dt_ultima_revisao: '2026-04-05', dt_proxima_revisao: '2026-10-05', dt_compra: '2021-08-10' },
-    { marca: 'Ford', modelo: 'Transit', eixos: 2, crlv: 'CRLV-2026-005', tipo_combustivel: 'Gasolina', dt_ultima_revisao: '2026-05-01', dt_proxima_revisao: '2026-11-01', dt_compra: '2023-11-25' },
-  ],
-  drivers: [
-    { name: 'Pedro Alves', document: '123.456.789-00', cnh: '12345678901', phone: '(11) 99999-0001', email: 'pedro@exemplo.com', active: true },
-    { name: 'Lucas Santos', document: '987.654.321-00', cnh: '98765432101', phone: '(11) 99999-0002', email: 'lucas@exemplo.com', active: true },
-    { name: 'Fernanda Lima', document: '456.789.123-00', cnh: '45678912301', phone: '(11) 99999-0003', email: 'fernanda@exemplo.com', active: true },
-    { name: 'Roberto Costa', document: '321.654.987-00', cnh: '32165498701', phone: '(11) 99999-0004', email: 'roberto@exemplo.com', active: false },
-    { name: 'Juliana Martins', document: '654.321.789-00', cnh: '65432178901', phone: '(11) 99999-0005', email: 'juliana@exemplo.com', active: true },
-  ],
-  mechanics: [
-    { name: 'Oficina do João', address: 'Rua das Oficinas, 100', document: '11.222.333/0001-01', phone1: '(11) 98888-0001', phone2: '(11) 97777-0001' },
-    { name: 'Mecânica do Zé', address: 'Av. dos Mecânicos, 200', document: '22.333.444/0001-02', phone1: '(11) 98888-0002', phone2: '' },
-    { name: 'Auto Center SP', address: 'Rua das Peças, 300', document: '33.444.555/0001-03', phone1: '(11) 98888-0003', phone2: '(11) 97777-0003' },
-    { name: 'Oficina do Paulo', address: 'Av. das Reparações, 400', document: '44.555.666/0001-04', phone1: '(11) 98888-0004', phone2: '' },
-    { name: 'Mecânica Express', address: 'Rua Rápida, 500', document: '55.666.777/0001-05', phone1: '(11) 98888-0005', phone2: '(11) 97777-0005' },
-  ],
-  trips: [
-    { driver_id: 1, vehicle_id: 1, departure_forecast: '2026-05-19 08:00', arrival_forecast: '2026-05-21 18:00', origin: 'São Paulo, SP', destination: 'Rio de Janeiro, RJ', status: 'scheduled' },
-    { driver_id: 2, vehicle_id: 2, departure_forecast: '2026-05-20 06:00', arrival_forecast: '2026-05-23 14:00', origin: 'Belo Horizonte, MG', destination: 'Brasília, DF', status: 'scheduled' },
-    { driver_id: 3, vehicle_id: 3, departure_forecast: '2026-05-16 10:00', arrival_forecast: '2026-05-19 16:00', origin: 'Curitiba, PR', destination: 'Porto Alegre, RS', status: 'in_progress' },
-    { driver_id: 1, vehicle_id: 5, departure_forecast: '2026-05-13 07:00', arrival_forecast: '2026-05-15 12:00', origin: 'São Paulo, SP', destination: 'Campinas, SP', status: 'completed' },
-    { driver_id: 4, vehicle_id: 4, departure_forecast: '2026-05-23 09:00', arrival_forecast: '2026-05-25 20:00', origin: 'Salvador, BA', destination: 'Recife, PE', status: 'cancelled' },
-  ],
-  maintenances: [
-    { driver_id: 1, vehicle_id: 1, mechanic_id: 1, scheduled_date: '2026-05-25', scheduled_time: '08:00', contact: '(11) 98888-0001', service: 'Troca de óleo e filtros', observations: 'Utilizar óleo sintético 5W30', completed: false, paid: false },
-    { driver_id: 2, vehicle_id: 2, mechanic_id: 2, scheduled_date: '2026-06-01', scheduled_time: '10:00', contact: '(11) 98888-0002', service: 'Revisão geral dos freios', observations: 'Verificar pastilhas e discos', completed: false, paid: false },
-    { driver_id: 3, vehicle_id: 3, mechanic_id: 3, scheduled_date: '2026-05-15', scheduled_time: '14:00', contact: '(11) 98888-0003', service: 'Alinhamento e balanceamento', observations: 'Verificar geometria da suspensão', completed: true, paid: true },
-    { driver_id: 1, vehicle_id: 5, mechanic_id: 4, scheduled_date: '2026-05-08', scheduled_time: '09:00', contact: '(11) 98888-0004', service: 'Troca de pneus', observations: '4 pneus novos, medida 205/55R16', completed: true, paid: false },
-    { driver_id: 5, vehicle_id: 1, mechanic_id: 5, scheduled_date: '2026-06-08', scheduled_time: '16:00', contact: '(11) 98888-0005', service: 'Revisão completa 50.000 km', observations: 'Incluir troca de correia dentada', completed: false, paid: false },
+    { email: 'admin@slimapp.com', password: 'Mudar@123', name: 'Admin', level: 'admin' },
+    { email: 'joao@slimapp.com', password: 'Mudar@123', name: 'João Silva', level: 'operational' },
+    { email: 'maria@slimapp.com', password: 'Mudar@123', name: 'Maria Souza', level: 'operational' },
+    { email: 'carlos@slimapp.com', password: 'Mudar@123', name: 'Carlos Pereira', level: 'support' },
+    { email: 'ana@slimapp.com', password: 'Mudar@123', name: 'Ana Oliveira', level: 'support' },
   ],
 }
 
 /**
- * Gera um índice aleatório baseado no tamanho do array
+ * Gera um número aleatório entre min e max
  */
-function randomIndex(arrayLength) {
-  return Math.floor(Math.random() * arrayLength)
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min
+}
+
+const n = () => rand(0, 9)
+const randomCPF = () => `${n()}${n()}${n()}.${n()}${n()}${n()}.${n()}${n()}${n()}-${n()}${n()}`
+const randomRG = () => `${n()}${n()}.${n()}${n()}${n()}.${n()}${n()}${n()}-${n()}`
+const randomCNPJ = () => `${n()}${n()}.${n()}${n()}${n()}.${n()}${n()}${n()}/0001-${n()}${n()}`
+const randomPhone = () => `(${rand(11, 99)}) ${rand(90000, 99999)}-${rand(1000, 9999)}`
+const randomCEP = () => `${rand(10000, 99999)}-${rand(100, 999)}`
+const randomCNH = () => `${rand(10000000000, 99999999999)}`
+
+function randomDriverData() {
+  const nomes = ['João', 'Maria', 'Pedro', 'Ana', 'Carlos', 'Julia', 'Lucas', 'Fernanda', 'Roberto', 'Juliana']
+  const sobrenomes = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Lima', 'Costa', 'Pereira', 'Martins', 'Alves', 'Barbosa']
+  const cidades = ['São Paulo', 'Rio de Janeiro', 'Belo Horizonte', 'Curitiba', 'Porto Alegre', 'Salvador', 'Brasília']
+  const estados = ['SP', 'RJ', 'MG', 'PR', 'RS', 'BA', 'DF']
+  const categorias = ['A', 'B', 'C', 'D', 'E']
+  const idx = rand(0, nomes.length - 1)
+  const cidadeIdx = rand(0, cidades.length - 1)
+  return {
+    name: `${nomes[idx]} ${sobrenomes[rand(0, sobrenomes.length - 1)]}`,
+    cpf: randomCPF(), rg: randomRG(), cnh: randomCNH(),
+    cnh_category: categorias[rand(0, categorias.length - 1)],
+    address: `Rua ${sobrenomes[rand(0, sobrenomes.length - 1)]}, ${rand(10, 9999)}`,
+    neighborhood: `Bairro ${sobrenomes[rand(0, sobrenomes.length - 1)]}`,
+    city: cidades[cidadeIdx], state: estados[cidadeIdx], zipcode: randomCEP(),
+    toxicological: Math.random() > 0.3, pending_issues: Math.random() > 0.8,
+    photo: '', cnh_photo: '', toxicological_photo: '', nr35_photo: '', nr20_photo: '',
+  }
+}
+
+function randomVehicleData() {
+  const marcas = ['Fiat', 'Volkswagen', 'Mercedes-Benz', 'Scania', 'Ford', 'Volvo', 'Iveco', 'MAN']
+  const modelos = ['Toro', 'Constellation', 'Actros', 'R440', 'Transit', 'FH16', 'Daily', 'TGX']
+  const combustiveis = ['Diesel', 'Gasolina', 'Etanol', 'Flex', 'Elétrico']
+  const idx = rand(0, marcas.length - 1)
+  const randomDate = (start, end) => new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime())).toISOString().split('T')[0]
+  return {
+    brand: marcas[idx], model: modelos[idx],
+    plate: `${String.fromCharCode(rand(65, 90))}${String.fromCharCode(rand(65, 90))}${String.fromCharCode(rand(65, 90))}-${rand(1000, 9999)}`,
+    axles: rand(2, 4), crlv: `CRLV-${new Date().getFullYear()}-${String(rand(1, 999)).padStart(3, '0')}`,
+    chassis: `${String.fromCharCode(rand(65, 90))}${String.fromCharCode(rand(65, 90))}${String.fromCharCode(rand(65, 90))}${rand(100000, 999999)}${String.fromCharCode(rand(65, 90))}${String.fromCharCode(rand(65, 90))}${String.fromCharCode(rand(65, 90))}`,
+    renavam: String(rand(1000000000, 9999999999)), fuel_type: combustiveis[rand(0, combustiveis.length - 1)],
+    last_maintenance_date: randomDate(new Date('2025-01-01'), new Date('2026-06-01')),
+    next_maintenance_date: randomDate(new Date('2026-06-01'), new Date('2027-01-01')),
+    purchase_date: randomDate(new Date('2020-01-01'), new Date('2025-12-31')),
+    photos: [], antt_photo: '',
+  }
+}
+
+function randomMaintenanceData(drivers, vehicles, mechanics) {
+  const servicos = ['Troca de óleo e filtros', 'Revisão geral dos freios', 'Alinhamento e balanceamento', 'Troca de pneus', 'Revisão completa 50.000 km', 'Troca de correia dentada', 'Troca de pastilhas de freio', 'Revisão do sistema de arrefecimento', 'Troca de amortecedores', 'Troca de bateria']
+  const observacoes = ['Utilizar óleo sintético 5W30', 'Verificar pastilhas e discos', 'Verificar geometria da suspensão', '4 pneus novos, medida 205/55R16', 'Incluir troca de correia dentada', 'Verificar nível de fluidos', 'Fazer alinhamento após troca', '', '', '']
+  const idx = rand(0, servicos.length - 1)
+  const futureDate = new Date()
+  futureDate.setDate(futureDate.getDate() + rand(1, 60))
+  return {
+    driver_id: drivers?.length ? drivers[rand(0, drivers.length - 1)].id : '',
+    vehicle_id: vehicles?.length ? vehicles[rand(0, vehicles.length - 1)].id : '',
+    mechanic_id: mechanics?.length ? mechanics[rand(0, mechanics.length - 1)].id : '',
+    scheduled_date: futureDate.toISOString().split('T')[0],
+    scheduled_time: `${String(rand(7, 17)).padStart(2, '0')}:${String(rand(0, 3) * 15).padStart(2, '0')}`,
+    contact: randomPhone(), service: servicos[idx], observations: observacoes[idx],
+    completed: false, paid: false,
+  }
+}
+
+function randomTripData(drivers, vehicles) {
+  const cidades = [
+    { origem: 'São Paulo, SP', destino: 'Rio de Janeiro, RJ' }, { origem: 'Belo Horizonte, MG', destino: 'Brasília, DF' },
+    { origem: 'Curitiba, PR', destino: 'Porto Alegre, RS' }, { origem: 'São Paulo, SP', destino: 'Campinas, SP' },
+    { origem: 'Salvador, BA', destino: 'Recife, PE' }, { origem: 'Fortaleza, CE', destino: 'Natal, RN' },
+    { origem: 'Manaus, AM', destino: 'Belém, PA' }, { origem: 'Goiânia, GO', destino: 'Cuiabá, MT' },
+  ]
+  const statusList = ['scheduled', 'in_progress', 'completed', 'cancelled']
+  const idx = rand(0, cidades.length - 1)
+  const departure = new Date()
+  departure.setDate(departure.getDate() + rand(1, 30))
+  departure.setHours(rand(6, 10), 0, 0, 0)
+  const arrival = new Date(departure)
+  arrival.setDate(arrival.getDate() + rand(1, 3))
+  arrival.setHours(rand(14, 20), 0, 0, 0)
+  const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  return {
+    driver_id: drivers?.length ? drivers[rand(0, drivers.length - 1)].id : '',
+    vehicle_id: vehicles?.length ? vehicles[rand(0, vehicles.length - 1)].id : '',
+    origin: cidades[idx].origem, destination: cidades[idx].destino,
+    departure_forecast: fmt(departure), arrival_forecast: fmt(arrival),
+    status: statusList[rand(0, statusList.length - 1)],
+  }
+}
+
+function randomMechanicData() {
+  const nomes = ['Oficina do João', 'Mecânica do Zé', 'Auto Center SP', 'Oficina do Paulo', 'Mecânica Express', 'Auto Mecânica Silva', 'Oficina Central', 'Mecânica Rápida', 'Auto Service Lima', 'Oficina Modelo']
+  const ruas = ['Rua das Oficinas', 'Av. dos Mecânicos', 'Rua das Peças', 'Av. das Reparações', 'Rua Rápida', 'Rua do Automóvel', 'Av. Central', 'Rua do Motor', 'Av. das Máquinas', 'Rua do Eixo']
+  const idx = rand(0, nomes.length - 1)
+  return { name: nomes[idx], address: `${ruas[idx]}, ${rand(100, 9999)}`, document: randomCNPJ(), phone1: randomPhone(), phone2: Math.random() > 0.5 ? randomPhone() : '' }
+}
+
+function randomUserData() {
+  const nomes = ['João', 'Maria', 'Pedro', 'Ana', 'Carlos', 'Julia', 'Lucas', 'Fernanda', 'Roberto', 'Juliana']
+  const sobrenomes = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Lima', 'Costa', 'Pereira', 'Martins', 'Alves', 'Barbosa']
+  const idx = rand(0, nomes.length - 1)
+  const sobrenome = sobrenomes[rand(0, sobrenomes.length - 1)]
+  return { name: `${nomes[idx]} ${sobrenome}`, email: `${nomes[idx].toLowerCase()}.${sobrenome.toLowerCase()}${Date.now()}@exemplo.com`, password: 'Mudar@123', level: 'operational', active: true, photo: '' }
 }
 
 /**
- * Preenche um objeto reativo com dados aleatórios do seed correspondente
- * @param {object} form - Objeto reativo do Vue (reactive ou ref)
- * @param {string} entity - Nome da entidade (users, vehicles, drivers, etc.)
- * @param {number} [index] - Índice específico (opcional, aleatório se omitido)
+ * Preenche formulário com dados aleatórios para teste
+ * @param {object} form - Objeto reativo do Vue
+ * @param {string} entity - Nome da entidade
+ * @param {object} [options] - Listas relacionais para preencher combobox
  */
-export function fillForm(form, entity, index) {
-  const data = seedData[entity]
-  if (!data || data.length === 0) return
+export function fillForm(form, entity, options = {}) {
+  if (!form) return
+  const drivers = options.drivers
+  const vehicles = options.vehicles
+  const mechanics = options.mechanics
+  let data = {}
+  switch (entity) {
+    case 'drivers': data = randomDriverData(); break
+    case 'vehicles': data = randomVehicleData(); break
+    case 'maintenances': data = randomMaintenanceData(drivers, vehicles, mechanics); break
+    case 'trips': data = randomTripData(drivers, vehicles); break
+    case 'mechanics': data = randomMechanicData(); break
+    case 'users': data = randomUserData(); break
+    default: return
+  }
 
-  const idx = index !== undefined ? index : randomIndex(data.length)
-  const selected = data[idx % data.length]
-
-  Object.keys(selected).forEach((key) => {
+  // Preenche apenas os campos que existem no formulário
+  Object.keys(data).forEach((key) => {
     if (key in form) {
-      form[key] = selected[key]
+      form[key] = data[key]
     }
   })
 }
@@ -90,9 +173,27 @@ export function clearForm(form, keepFields = []) {
         form[key] = false
       } else if (typeof form[key] === 'number') {
         form[key] = 0
+      } else if (Array.isArray(form[key])) {
+        form[key] = []
       } else {
         form[key] = ''
       }
     }
   })
+}
+
+/**
+ * Valida senha com regras: 8+ chars, 1 maiúscula, 1 minúscula, 1 número, 1 especial
+ * @param {string} password
+ * @returns {{ valid: boolean, checks: Record<string, boolean> }}
+ */
+export function validatePassword(password) {
+  const checks = {
+    min8: password.length >= 8,
+    hasUpper: /[A-Z]/.test(password),
+    hasLower: /[a-z]/.test(password),
+    hasNumber: /\d/.test(password),
+    hasSpecial: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
+  }
+  return { valid: Object.values(checks).every(Boolean), checks }
 }

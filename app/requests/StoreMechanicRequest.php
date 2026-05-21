@@ -2,9 +2,12 @@
 
 namespace App\Requests;
 
+use App\Models\Mechanic;
+
 /**
  * Validação para criação/atualização de mecânico
  * Segue ISO 27001: sanitização e validação rigorosa de entradas
+ * Valida unicidade de document (CPF/CNPJ)
  */
 class StoreMechanicRequest
 {
@@ -26,6 +29,13 @@ class StoreMechanicRequest
         'phone1.max'        => 'O telefone 1 deve ter no máximo 20 caracteres.',
         'phone2.max'        => 'O telefone 2 deve ter no máximo 20 caracteres.',
     ];
+
+    private ?int $ignoreId = null;
+
+    public function __construct(?int $ignoreId = null)
+    {
+        $this->ignoreId = $ignoreId;
+    }
 
     public function validated(array $data): array
     {
@@ -62,6 +72,17 @@ class StoreMechanicRequest
 
             if (!isset($errors[$field])) {
                 $sanitized[$field] = $value;
+            }
+        }
+
+        // Valida unicidade de document (CPF/CNPJ)
+        if (!empty($data['document'])) {
+            $query = Mechanic::where('document', $data['document']);
+            if ($this->ignoreId) {
+                $query->where('id', '!=', $this->ignoreId);
+            }
+            if ($query->exists()) {
+                $errors['document'] = 'Este documento (CPF/CNPJ) já está cadastrado para outro mecânico.';
             }
         }
 

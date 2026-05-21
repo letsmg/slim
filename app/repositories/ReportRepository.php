@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Models\Driver;
 use App\Models\Trip;
 use App\Models\ScheduledMaintenance;
 use Illuminate\Database\QueryException;
@@ -56,6 +57,9 @@ class ReportRepository
                     'in_progress'   => Trip::where('status', 'in_progress')->count(),
                     'completed'     => Trip::where('status', 'completed')->count(),
                 ],
+                'drivers' => [
+                    'total' => Driver::count(),
+                ],
                 'maintenances' => [
                     'total'         => ScheduledMaintenance::count(),
                     'this_month'    => $maintenancesThisMonth,
@@ -73,6 +77,9 @@ class ReportRepository
             'vehicles' => [
                 'total'  => 0,
                 'active' => 0,
+            ],
+            'drivers' => [
+                'total' => 0,
             ],
             'trips' => [
                 'total'       => 0,

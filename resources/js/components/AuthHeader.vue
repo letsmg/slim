@@ -5,7 +5,7 @@
                 <!-- Logo -->
                 <div class="flex-shrink-0 flex items-center">
                     <router-link to="/dashboard" class="text-xl font-bold text-emerald-400 hover:text-emerald-300 transition-colors">
-                        Slim App
+                        Slim Fleet
                     </router-link>
                     <span class="ml-3 px-2 py-0.5 text-xs font-medium bg-emerald-900 text-emerald-300 rounded-full">Painel</span>
                 </div>

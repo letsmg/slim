@@ -21,14 +21,14 @@
           </svg>
         </div>
         <div class="p-5">
-          <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ driver.nome }}</h3>
+          <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ driver.name }}</h3>
           <div class="space-y-2 text-sm text-gray-600">
             <p><span class="font-medium">CPF:</span> {{ driver.cpf }}</p>
-            <p><span class="font-medium">CNH:</span> {{ driver.cnh }} ({{ driver.categoria_cnh }})</p>
+            <p><span class="font-medium">CNH:</span> {{ driver.cnh }} ({{ driver.cnh_category }})</p>
             <p><span class="font-medium">RG:</span> {{ driver.rg }}</p>
-            <p><span class="font-medium">Endereço:</span> {{ driver.endereco }}, {{ driver.cidade }}/{{ driver.estado }}</p>
-            <p><span class="font-medium">Toxicológico:</span> {{ driver.toxicologico ? 'Em dia' : 'Pendente' }}</p>
-            <p><span class="font-medium">Pendências:</span> {{ driver.pendencias ? 'Sim' : 'Não' }}</p>
+            <p><span class="font-medium">Endereço:</span> {{ driver.address }}, {{ driver.city }}/{{ driver.state }}</p>
+            <p><span class="font-medium">Toxicológico:</span> {{ driver.toxicological ? 'Em dia' : 'Pendente' }}</p>
+            <p><span class="font-medium">Pendências:</span> {{ driver.pending_issues ? 'Sim' : 'Não' }}</p>
           </div>
           <div class="mt-4 flex space-x-2">
             <button @click="editDriver(driver)" class="flex-1 px-3 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 rounded-md hover:bg-indigo-100 transition-colors">Editar</button>
@@ -46,7 +46,7 @@
     </div>
 
     <!-- Modal -->
-    <FormModal :open="modalOpen" :title="editing ? 'Editar Motorista' : 'Novo Motorista'" :form="form" entity="drivers" @close="closeModal">
+    <FormModal :open="modalOpen" :title="editing ? 'Editar Motorista' : 'Novo Motorista'" :form="form" entity="drivers" :drivers="drivers" :vehicles="vehicles" :mechanics="mechanics" @close="closeModal">
       <!-- Erros de validacao -->
       <div v-if="validationErrors" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-4">
         <ul class="list-disc list-inside space-y-1">
@@ -56,7 +56,7 @@
       <form class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Nome</label>
-          <input v-model="form.nome" type="text" required placeholder="Nome completo" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+          <input v-model="form.name" type="text" required placeholder="Nome completo" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
@@ -75,7 +75,7 @@
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Categoria CNH</label>
-            <select v-model="form.categoria_cnh" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+            <select v-model="form.cnh_category" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
               <option value="A">A</option>
               <option value="B">B</option>
               <option value="C">C</option>
@@ -86,20 +86,20 @@
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Endereço</label>
-          <input v-model="form.endereco" type="text" placeholder="Rua, número" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+          <input v-model="form.address" type="text" placeholder="Rua, número" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
         </div>
         <div class="grid grid-cols-3 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Bairro</label>
-            <input v-model="form.bairro" type="text" placeholder="Bairro" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.neighborhood" type="text" placeholder="Bairro" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Cidade</label>
-            <input v-model="form.cidade" type="text" placeholder="Cidade" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.city" type="text" placeholder="Cidade" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-            <select v-model="form.estado" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+            <select v-model="form.state" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
               <option value="">Selecione</option>
               <option value="SP">SP</option>
               <option value="RJ">RJ</option>
@@ -114,16 +114,16 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">CEP</label>
-            <input v-model="form.cep" type="text" placeholder="00000-000" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+            <input v-model="form.zipcode" type="text" placeholder="00000-000" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
           </div>
         </div>
         <div class="flex space-x-6">
           <div class="flex items-center">
-            <input v-model="form.toxicologico" type="checkbox" id="driver-toxico" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+            <input v-model="form.toxicological" type="checkbox" id="driver-toxico" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
             <label for="driver-toxico" class="ml-2 text-sm text-gray-700">Toxicológico em dia</label>
           </div>
           <div class="flex items-center">
-            <input v-model="form.pendencias" type="checkbox" id="driver-pendencias" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+            <input v-model="form.pending_issues" type="checkbox" id="driver-pendencias" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
             <label for="driver-pendencias" class="ml-2 text-sm text-gray-700">Possui pendências</label>
           </div>
         </div>
@@ -158,6 +158,8 @@ import FormModal from '@components/FormModal.vue'
 import PhotoUpload from '@components/PhotoUpload.vue'
 
 const drivers = ref([])
+const vehicles = ref([])
+const mechanics = ref([])
 const modalOpen = ref(false)
 const editing = ref(null)
 const saving = ref(false)
@@ -170,9 +172,9 @@ const userLevel = computed(() => sessionStorage.getItem('user_level') || '')
 const isAdmin = computed(() => userLevel.value === 'admin')
 
 const form = reactive({
-  nome: '', cpf: '', rg: '', cnh: '', categoria_cnh: 'D',
-  endereco: '', bairro: '', cidade: '', estado: 'SP', cep: '',
-  toxicologico: false, pendencias: false,
+  name: '', cpf: '', rg: '', cnh: '', cnh_category: 'D',
+  address: '', neighborhood: '', city: '', state: 'SP', zipcode: '',
+  toxicological: false, pending_issues: false,
   photo: '', cnh_photo: '', toxicological_photo: '', nr35_photo: '', nr20_photo: '',
 })
 
@@ -187,9 +189,9 @@ function openCreateModal() {
   editing.value = null
   validationErrors.value = null
   Object.assign(form, {
-    nome: '', cpf: '', rg: '', cnh: '', categoria_cnh: 'D',
-    endereco: '', bairro: '', cidade: '', estado: 'SP', cep: '',
-    toxicologico: false, pendencias: false,
+    name: '', cpf: '', rg: '', cnh: '', cnh_category: 'D',
+    address: '', neighborhood: '', city: '', state: 'SP', zipcode: '',
+    toxicological: false, pending_issues: false,
     photo: '', cnh_photo: '', toxicological_photo: '', nr35_photo: '', nr20_photo: '',
   })
   modalOpen.value = true
@@ -199,11 +201,11 @@ function editDriver(d) {
   editing.value = d
   validationErrors.value = null
   Object.assign(form, {
-    nome: d.nome, cpf: d.cpf, rg: d.rg || '', cnh: d.cnh,
-    categoria_cnh: d.categoria_cnh || 'D',
-    endereco: d.endereco || '', bairro: d.bairro || '',
-    cidade: d.cidade || '', estado: d.estado || 'SP', cep: d.cep || '',
-    toxicologico: !!d.toxicologico, pendencias: !!d.pendencias,
+    name: d.name, cpf: d.cpf, rg: d.rg || '', cnh: d.cnh,
+    cnh_category: d.cnh_category || 'D',
+    address: d.address || '', neighborhood: d.neighborhood || '',
+    city: d.city || '', state: d.state || 'SP', zipcode: d.zipcode || '',
+    toxicological: !!d.toxicological, pending_issues: !!d.pending_issues,
     photo: d.photo || '', cnh_photo: d.cnh_photo || '',
     toxicological_photo: d.toxicological_photo || '',
     nr35_photo: d.nr35_photo || '', nr20_photo: d.nr20_photo || '',
@@ -237,7 +239,7 @@ async function saveDriver() {
 }
 
 async function deleteDriver(d) {
-  if (!confirm(`Excluir motorista ${d.nome}?`)) return
+    if (!confirm(`Excluir motorista ${d.name}?`)) return
   try {
     await api.delete(`/api/drivers/${d.id}`)
     drivers.value = drivers.value.filter(x => x.id !== d.id)

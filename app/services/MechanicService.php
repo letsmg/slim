@@ -40,8 +40,8 @@ class MechanicService
     {
         $data = sanitize_inputs($data);
 
-        // Valida com StoreMechanicRequest
-        $request = new StoreMechanicRequest();
+        // Valida com StoreMechanicRequest ignorando o próprio ID
+        $request = new StoreMechanicRequest($mechanic->id);
         $data = $request->validated($data);
 
         return $this->mechanicRepository->update($mechanic->id, $data);

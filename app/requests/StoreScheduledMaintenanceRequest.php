@@ -19,6 +19,9 @@ class StoreScheduledMaintenanceRequest
         'observations'   => 'string|max:500|sanitize',
         'completed'      => 'boolean',
         'paid'           => 'boolean',
+        'photo1'         => 'string',
+        'photo2'         => 'string',
+        'photo3'         => 'string',
     ];
 
     private array $messages = [

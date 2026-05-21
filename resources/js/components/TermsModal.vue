@@ -8,8 +8,8 @@
         <!-- Cabeçalho -->
         <div class="p-6 border-b border-slate-700/50">
           <div class="flex items-center space-x-3 mb-2">
-            <img :src="imgUrl('logo2.svg')" alt="Slim App" class="h-8 w-auto" />
-            <span class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim App</span>
+            <img :src="imgUrl('logo2.svg')" alt="Slim Fleet" class="h-8 w-auto" />
+            <span class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim Fleet</span>
           </div>
           <h2 class="text-lg font-semibold text-white">Termos de Uso e Privacidade</h2>
           <p class="text-sm text-slate-400 mt-1">

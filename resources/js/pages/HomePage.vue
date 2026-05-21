@@ -7,8 +7,8 @@
     <header class="border-b border-slate-700/50 backdrop-blur-sm bg-slate-900/80 sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
         <div class="flex items-center space-x-3">
-          <img :src="imgUrl('logo2.svg')" alt="Slim App" class="h-10 w-auto drop-shadow-lg" />
-          <span class="text-2xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim App</span>
+          <img :src="imgUrl('logo2.svg')" alt="Slim Fleet" class="h-10 w-auto drop-shadow-lg" />
+          <span class="text-2xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Slim Fleet</span>
         </div>
         <nav class="flex items-center space-x-4">
           <router-link to="/login" class="text-slate-300 hover:text-emerald-400 px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105">Entrar</router-link>
@@ -127,8 +127,8 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row items-center justify-between gap-6">
           <div class="flex items-center space-x-3">
-            <img :src="imgUrl('logo2.svg')" alt="Slim App" class="h-8 w-auto opacity-60" />
-            <span class="text-sm text-slate-500">Slim App</span>
+            <img :src="imgUrl('logo2.svg')" alt="Slim Fleet" class="h-8 w-auto opacity-60" />
+            <span class="text-sm text-slate-500">Slim Fleet</span>
           </div>
           <div class="flex items-center space-x-6">
             <router-link to="/termos-de-uso" class="text-sm text-slate-500 hover:text-emerald-400 transition-colors">Termos de Uso</router-link>
@@ -136,7 +136,7 @@
             <router-link to="/login" class="text-sm text-slate-500 hover:text-emerald-400 transition-colors">Entrar</router-link>
             <router-link to="/register" class="text-sm text-slate-500 hover:text-emerald-400 transition-colors">Cadastrar</router-link>
           </div>
-          <p class="text-sm text-slate-600">&copy; {{ new Date().getFullYear() }} Slim App. Todos os direitos reservados.</p>
+          <p class="text-sm text-slate-600">&copy; {{ new Date().getFullYear() }} Slim Fleet. Todos os direitos reservados.</p>
         </div>
       </div>
     </footer>

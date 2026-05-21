@@ -8,12 +8,17 @@ use App\Requests\StoreScheduledMaintenanceRequest;
 
 /**
  * Service de ScheduledMaintenance - Regras de negócio para manutenções programadas
+ * Modera imagens enviadas (base64) com Google Cloud Vision
  */
 class ScheduledMaintenanceService
 {
+    private ImageModerationService $moderation;
+
     public function __construct(
         private ScheduledMaintenanceRepository $scheduledMaintenanceRepository
-    ) {}
+    ) {
+        $this->moderation = new ImageModerationService();
+    }
 
     public function list(array $filters = []): \Illuminate\Database\Eloquent\Collection
     {
@@ -25,9 +30,30 @@ class ScheduledMaintenanceService
         return $this->scheduledMaintenanceRepository->findById($id);
     }
 
+    /**
+     * Modera imagens base64 nos dados, se houver
+     */
+    private function moderateImages(array &$data): void
+    {
+        for ($i = 1; $i <= 3; $i++) {
+            $field = "photo{$i}";
+            if (!empty($data[$field]) && str_starts_with($data[$field], 'data:')) {
+                $result = $this->moderation->moderateBase64($data[$field]);
+                if (!$result['approved']) {
+                    throw new \InvalidArgumentException(json_encode([
+                        'errors' => [$field => $result['reason']],
+                    ]));
+                }
+            }
+        }
+    }
+
     public function create(array $data): ScheduledMaintenance
     {
         $data = sanitize_inputs($data);
+
+        // Modera imagens antes de persistir
+        $this->moderateImages($data);
 
         // Valida com StoreScheduledMaintenanceRequest
         $request = new StoreScheduledMaintenanceRequest();
@@ -39,6 +65,9 @@ class ScheduledMaintenanceService
     public function update(ScheduledMaintenance $maintenance, array $data): ScheduledMaintenance
     {
         $data = sanitize_inputs($data);
+
+        // Modera imagens antes de persistir
+        $this->moderateImages($data);
 
         // Valida com StoreScheduledMaintenanceRequest
         $request = new StoreScheduledMaintenanceRequest();

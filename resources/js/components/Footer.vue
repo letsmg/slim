@@ -4,7 +4,7 @@
             <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
                 <!-- Copyright -->
                 <p class="text-sm text-gray-500">
-                    &copy; {{ currentYear }} Slim App. Todos os direitos reservados.
+                    &copy; {{ currentYear }} Slim Fleet. Todos os direitos reservados.
                 </p>
 
                 <!-- Links -->

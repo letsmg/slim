@@ -32,6 +32,8 @@ final class CreateDriversTable extends AbstractMigration
             ->addColumn('nr35_photo', 'string', ['limit' => 255, 'null' => true])
             ->addColumn('nr20_photo', 'string', ['limit' => 255, 'null' => true])
             ->addIndex(['cpf'], ['name' => 'drivers_cpf_unique', 'unique' => true])
+            ->addIndex(['rg'], ['name' => 'drivers_rg_unique', 'unique' => true])
+            ->addIndex(['cnh'], ['name' => 'drivers_cnh_unique', 'unique' => true])
             ->addTimestamps()
             ->create();
     }

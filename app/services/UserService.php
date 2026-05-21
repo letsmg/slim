@@ -8,9 +8,28 @@ use App\Requests\StoreUserRequest;
 
 class UserService
 {
+    private ImageModerationService $moderation;
+
     public function __construct(
         private UserRepository $userRepository
-    ) {}
+    ) {
+        $this->moderation = new ImageModerationService();
+    }
+
+    /**
+     * Modera imagem de perfil do usuário, se houver
+     */
+    private function moderatePhoto(array &$data): void
+    {
+        if (!empty($data['photo']) && str_starts_with($data['photo'], 'data:')) {
+            $result = $this->moderation->moderateBase64($data['photo']);
+            if (!$result['approved']) {
+                throw new \InvalidArgumentException(json_encode([
+                    'errors' => ['photo' => $result['reason']],
+                ]));
+            }
+        }
+    }
 
     /**
      * Cria um novo usuário com dados sanitizados e senha hasheada com Argon2id
@@ -18,6 +37,9 @@ class UserService
     public function create(array $data): User
     {
         $data = sanitize_inputs($data);
+
+        // Modera foto antes de persistir
+        $this->moderatePhoto($data);
 
         // Valida com StoreUserRequest
         $request = new StoreUserRequest();
@@ -75,6 +97,9 @@ class UserService
     public function update(int $id, array $data): ?User
     {
         $data = sanitize_inputs($data);
+
+        // Modera foto antes de persistir
+        $this->moderatePhoto($data);
 
         // Valida com StoreUserRequest ignorando o próprio ID
         $request = new StoreUserRequest($id);

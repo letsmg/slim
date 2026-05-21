@@ -5,7 +5,7 @@
                 <!-- Logo -->
                 <div class="flex-shrink-0 flex items-center">
                     <router-link to="/" class="text-xl font-bold text-indigo-600 hover:text-indigo-700 transition-colors">
-                        Slim App
+                        Slim Fleet
                     </router-link>
                 </div>
 

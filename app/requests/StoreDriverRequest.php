@@ -104,14 +104,17 @@ class StoreDriverRequest
             }
         }
 
-        // Valida unicidade de CPF
-        if (!empty($data['cpf'])) {
-            $query = Driver::where('cpf', $data['cpf']);
-            if ($this->ignoreId) {
-                $query->where('id', '!=', $this->ignoreId);
-            }
-            if ($query->exists()) {
-                $errors['cpf'] = 'Este CPF ja esta cadastrado para outro motorista.';
+        // Valida unicidade de CPF, RG e CNH
+        $uniqueFields = ['cpf' => 'CPF', 'rg' => 'RG', 'cnh' => 'CNH'];
+        foreach ($uniqueFields as $field => $label) {
+            if (!empty($data[$field])) {
+                $query = Driver::where($field, $data[$field]);
+                if ($this->ignoreId) {
+                    $query->where('id', '!=', $this->ignoreId);
+                }
+                if ($query->exists()) {
+                    $errors[$field] = "Este {$label} ja esta cadastrado para outro motorista.";
+                }
             }
         }
 

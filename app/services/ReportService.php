@@ -13,7 +13,7 @@ use Dompdf\Options;
  */
 class ReportService
 {
-    private string $appName = 'Slim App';
+    private string $appName = 'Slim Fleet';
     private string $logoPath;
 
     public function __construct(
