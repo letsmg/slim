@@ -127,7 +127,7 @@
     <footer class="border-t border-slate-700/50 py-8">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <p class="text-sm text-slate-500">
-          &copy; {{ new Date().getFullYear() }} Slim Fleet. Todos os direitos reservados.
+          Copyright (c) 2026 Luiz Eduardo T. Silva. Todos os direitos reservados.
         </p>
       </div>
     </footer>

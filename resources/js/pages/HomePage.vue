@@ -136,7 +136,7 @@
             <router-link to="/login" class="text-sm text-slate-500 hover:text-emerald-400 transition-colors">Entrar</router-link>
             <router-link to="/register" class="text-sm text-slate-500 hover:text-emerald-400 transition-colors">Cadastrar</router-link>
           </div>
-          <p class="text-sm text-slate-600">&copy; {{ new Date().getFullYear() }} Slim Fleet. Todos os direitos reservados.</p>
+          <p class="text-sm text-slate-600">Copyright (c) 2026 Luiz Eduardo T. Silva. Todos os direitos reservados.</p>
         </div>
       </div>
     </footer>

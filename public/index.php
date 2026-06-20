@@ -119,6 +119,33 @@ $errorMiddleware = $app->addErrorMiddleware(
 $routes = require __DIR__ . '/../config/routes.php';
 $routes($app, $vehicleController, $driverController, $homeController, $mechanicController, $tripController, $maintenanceController, $reportController, $userController, $authController);
 
+// Rota para servir arquivos estaticos da pasta storage/imgs
+// Permite acessar imagens via /imgs/nome-do-arquivo.jpg
+$app->get('/imgs/{path:.*}', function ($request, $response, $args) {
+    $file = __DIR__ . '/../storage/imgs/' . $args['path'];
+    if (file_exists($file) && is_file($file)) {
+        $mimeTypes = [
+            'jpg'  => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png'  => 'image/png',
+            'gif'  => 'image/gif',
+            'svg'  => 'image/svg+xml',
+            'webp' => 'image/webp',
+        ];
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $mime = $mimeTypes[$ext] ?? 'application/octet-stream';
+
+        $existingBody = $response->getBody();
+        $existingBody->write(file_get_contents($file));
+        return $response
+            ->withHeader('Content-Type', $mime)
+            ->withHeader('Content-Length', (string) filesize($file))
+            ->withHeader('Cache-Control', 'public, max-age=86400');
+    }
+    $response->getBody()->write(json_encode(['error' => 'Image not found']));
+    return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
+});
+
 // Fallback SPA: qualquer rota que não seja /api/* serve o index.html
 // Permite que o Vue Router gerencie as rotas do frontend
 $app->get('/[{params:.*}]', function ($request, $response) use ($homeController) {
